@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+data/faiss_index.bin
+data/memory_store.json
+models/portfolio_*.zip
+node_modules/
+.DS_Store

@@ -11,6 +11,8 @@ import json, os
 from fastapi.middleware.cors import CORSMiddleware
 import re
 from agents.portfolio_agent import optimize_portfolio
+from agents.ipo_gmp_agent import get_ipo_gmp_data
+from agents.financial_news_agent import get_financial_news
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pathlib import Path
@@ -55,9 +57,34 @@ def portfolio_api(payload: dict):
     result = optimize_portfolio(payload)
     return {"status": "ok", "result": result}
 
-@app.post("/portfolio_optimize")
-def portfolio_api(payload: dict):
-    return optimize_portfolio(payload)
+@app.get("/ipo_gmp")
+def ipo_gmp_api():
+    """Get IPO GMP data with insights"""
+    try:
+        result = get_ipo_gmp_data()
+        return result
+    except Exception as e:
+        return {
+            "status": "error",
+            "error": str(e),
+            "ipos": [],
+            "count": 0
+        }
+
+@app.get("/financial_news")
+def financial_news_api(max_articles: int = 30):
+    """Get financial news with categorization and insights"""
+    try:
+        result = get_financial_news(max_articles)
+        return result
+    except Exception as e:
+        return {
+            "status": "error",
+            "error": str(e),
+            "articles": [],
+            "categorized": {},
+            "total_count": 0
+        }
 
 @app.post("/query")
 def query_api(payload: QueryIn):

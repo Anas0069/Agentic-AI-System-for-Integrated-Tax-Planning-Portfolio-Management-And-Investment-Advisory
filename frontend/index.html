@@ -58,6 +58,51 @@
     }
     .slide-3 {
       background: linear-gradient(135deg, rgba(249, 115, 22, 0.1) 0%, rgba(245, 158, 11, 0.1) 100%);
+      align-items: flex-start;
+      overflow-y: auto;
+      padding-top: 2rem;
+      padding-bottom: 2rem;
+    }
+    .slide-4 {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(124, 58, 237, 0.1) 100%);
+      align-items: flex-start;
+      overflow-y: auto;
+      padding-top: 2rem;
+      padding-bottom: 2rem;
+    }
+    .slide-5 {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(37, 99, 235, 0.1) 100%);
+      align-items: flex-start;
+      overflow-y: auto;
+      padding-top: 2rem;
+      padding-bottom: 2rem;
+    }
+    
+    /* News section specific scrolling */
+    #slide-news .card {
+      max-height: calc(100vh - 180px);
+      overflow-y: auto;
+      margin: 0 auto;
+    }
+
+    /* IPO section specific scrolling */
+    #slide-ipo .card {
+      max-height: calc(100vh - 180px);
+      overflow-y: auto;
+      margin: 0 auto;
+    }
+    
+    #slide-news .card::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    #slide-news .card::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 4px;
+    }
+    
+    #slide-news .card::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 0, 0, 0.3);
     }
 
     /* hide horizontal scrollbar but keep scroll */
@@ -188,6 +233,12 @@
       <button id="tab-portfolio" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-white transition-all duration-300 border-b-2 border-transparent hover:border-orange-400">
         <i class="fas fa-chart-pie mr-2"></i>Portfolio
       </button>
+      <button id="tab-ipo" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-white transition-all duration-300 border-b-2 border-transparent hover:border-purple-400">
+        <i class="fas fa-rocket mr-2"></i>IPO GMP
+      </button>
+      <button id="tab-news" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-white transition-all duration-300 border-b-2 border-transparent hover:border-blue-400">
+        <i class="fas fa-newspaper mr-2"></i>Financial News
+      </button>
     </div>
     
     <div class="ml-auto text-sm">Backend: <span id="backend-status" class="font-medium text-blue-300">checking...</span></div>
@@ -313,9 +364,9 @@
         <i class="fas fa-chevron-left"></i>
       </div>
 
-      <div class="w-full max-w-4xl">
-        <div class="card">
-          <div class="flex items-center justify-between mb-6">
+      <div class="w-full max-w-5xl h-full flex flex-col">
+        <div class="card flex flex-col" style="max-height: calc(100vh - 180px); overflow-y: auto;">
+          <div class="flex items-center justify-between mb-4 flex-shrink-0">
             <div>
               <div class="flex items-center gap-3 mb-2">
                 <i class="fas fa-chart-pie text-orange-500 text-2xl"></i>
@@ -326,7 +377,7 @@
             <div class="text-sm text-gray-600 text-right">Model: <span class="font-semibold text-blue-600">PPO (local)</span></div>
           </div>
 
-          <div class="flex gap-2 mb-4">
+          <div class="flex gap-2 mb-4 flex-shrink-0">
             <input id="ticker-input" type="text" class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:border-orange-500" placeholder="Add ticker e.g., INFY.NS"/>
             <button id="add-ticker" class="px-4 py-3 border border-gray-300 rounded-lg font-semibold bg-white hover:bg-gray-50 transition-all">
               <i class="fas fa-plus"></i>Add
@@ -339,14 +390,14 @@
             </button>
           </div>
 
-          <div id="tickers-list" class="mt-4 flex gap-2 flex-wrap mb-4"></div>
+          <div id="tickers-list" class="mt-2 flex gap-2 flex-wrap mb-4 flex-shrink-0"></div>
 
-          <div id="portfolio-loading" class="mt-6 hidden text-center text-gray-600">
+          <div id="portfolio-loading" class="mt-4 hidden text-center text-gray-600 flex-shrink-0">
             <i class="fas fa-spinner fa-spin mr-2"></i>Optimizing portfolio — may take a moment...
           </div>
 
-          <div id="portfolio-result" class="mt-6 hidden">
-            <div class="grid md:grid-cols-2 gap-4 mb-4">
+          <div id="portfolio-result" class="mt-4 hidden flex-1" style="min-height: 0;">
+            <div class="grid md:grid-cols-3 gap-4 mb-4">
               <div class="card">
                 <h3 class="font-semibold text-gray-900 mb-3">Allocation</h3>
                 <ul id="alloc-list" class="space-y-2 text-sm"></ul>
@@ -356,19 +407,126 @@
                 <h3 class="font-semibold text-gray-900 mb-3">Live Prices</h3>
                 <ul id="price-list" class="space-y-2 text-sm"></ul>
               </div>
+
+              <div class="card flex flex-col items-center justify-center p-4">
+                <h3 class="font-semibold text-gray-900 mb-3">Portfolio Breakdown</h3>
+                <div style="position: relative; width: 200px; height: 200px;">
+                  <canvas id="allocation-chart" width="200" height="200"></canvas>
+                </div>
+              </div>
             </div>
 
-            <div class="mt-4 card">
-              <canvas id="allocation-chart" height="200"></canvas>
-            </div>
-
-            <div id="portfolio-note" class="mt-4 text-sm text-gray-600"></div>
+            <div id="portfolio-note" class="mt-2 text-sm text-gray-600"></div>
           </div>
         </div>
       </div>
 
       <!-- Right Arrow -->
-      <div class="arrow-nav arrow-right" id="arrow-right-3" style="display: none;">
+      <div class="arrow-nav arrow-right" id="arrow-right-3">
+        <i class="fas fa-chevron-right"></i>
+      </div>
+    </section>
+
+    <!-- FOURTH: IPO GMP -->
+    <section id="slide-ipo" class="slide slide-4">
+      <!-- Left Arrow -->
+      <div class="arrow-nav arrow-left" id="arrow-left-4">
+        <i class="fas fa-chevron-left"></i>
+      </div>
+
+      <div class="w-full max-w-5xl h-full flex flex-col">
+        <div class="card flex flex-col" style="max-height: calc(100vh - 180px);">
+          <div class="flex items-center justify-between mb-6 flex-shrink-0">
+            <div>
+              <div class="flex items-center gap-3 mb-2">
+                <i class="fas fa-rocket text-purple-500 text-2xl"></i>
+                <h2 class="text-3xl font-bold text-gray-900">IPO GMP Intelligence</h2>
+              </div>
+              <p class="text-gray-600">Live Grey Market Premium data and insights for upcoming IPOs in India.</p>
+            </div>
+            <div class="text-sm text-gray-600 text-right">Source: <span class="font-semibold text-purple-600">InvestorGain</span></div>
+          </div>
+
+          <div class="flex gap-2 mb-4 flex-shrink-0">
+            <button id="refresh-ipo" class="bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-6 py-3 rounded-lg font-semibold hover:shadow-lg transition-all">
+              <i class="fas fa-sync-alt mr-2"></i>Refresh Data
+            </button>
+            <button id="clear-ipo" class="px-4 py-3 border border-gray-300 rounded-lg font-semibold bg-white hover:bg-gray-50 transition-all">
+              <i class="fas fa-redo mr-2"></i>Clear
+            </button>
+          </div>
+
+          <div id="ipo-loading" class="mt-6 hidden text-center text-gray-600 flex-shrink-0">
+            <i class="fas fa-spinner fa-spin mr-2"></i>Scraping IPO GMP data — this may take a moment...
+          </div>
+
+          <div id="ipo-result" class="mt-6 flex-1 overflow-y-auto hidden" style="min-height: 0;">
+            <div id="ipo-list" class="space-y-4"></div>
+            <div id="ipo-note" class="mt-4 text-sm text-gray-600"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Arrow -->
+      <div class="arrow-nav arrow-right" id="arrow-right-4">
+        <i class="fas fa-chevron-right"></i>
+      </div>
+    </section>
+
+    <!-- FIFTH: Financial News -->
+    <section id="slide-news" class="slide slide-5">
+      <!-- Left Arrow -->
+      <div class="arrow-nav arrow-left" id="arrow-left-5">
+        <i class="fas fa-chevron-left"></i>
+      </div>
+
+      <div class="w-full max-w-6xl h-full flex flex-col">
+        <div class="card flex flex-col" style="max-height: calc(100vh - 180px);">
+          <div class="flex items-center justify-between mb-6 flex-shrink-0">
+            <div>
+              <div class="flex items-center gap-3 mb-2">
+                <i class="fas fa-newspaper text-blue-500 text-2xl"></i>
+                <h2 class="text-3xl font-bold text-gray-900">Financial News</h2>
+              </div>
+              <p class="text-gray-600">India-focused financial news covering markets, tax, IPOs, and economy.</p>
+            </div>
+            <div class="text-sm text-gray-600 text-right">Source: <span class="font-semibold text-blue-600">Multiple Sources</span></div>
+          </div>
+
+          <div class="flex gap-2 mb-4 flex-wrap flex-shrink-0">
+            <button id="refresh-news" class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-lg font-semibold hover:shadow-lg transition-all">
+              <i class="fas fa-sync-alt mr-2"></i>Refresh News
+            </button>
+            <button id="filter-all" class="news-filter px-4 py-2 border border-gray-300 rounded-lg font-semibold bg-white hover:bg-gray-50 transition-all active" data-category="all">
+              All News
+            </button>
+            <button id="filter-stocks" class="news-filter px-4 py-2 border border-gray-300 rounded-lg font-semibold bg-white hover:bg-gray-50 transition-all" data-category="Stocks & Markets">
+              Stocks & Markets
+            </button>
+            <button id="filter-ipo" class="news-filter px-4 py-2 border border-gray-300 rounded-lg font-semibold bg-white hover:bg-gray-50 transition-all" data-category="IPOs & Investments">
+              IPOs & Investments
+            </button>
+            <button id="filter-tax" class="news-filter px-4 py-2 border border-gray-300 rounded-lg font-semibold bg-white hover:bg-gray-50 transition-all" data-category="Taxation & Compliance">
+              Taxation & Compliance
+            </button>
+            <button id="filter-economy" class="news-filter px-4 py-2 border border-gray-300 rounded-lg font-semibold bg-white hover:bg-gray-50 transition-all" data-category="Economy & Policy">
+              Economy & Policy
+            </button>
+          </div>
+
+          <div id="news-loading" class="mt-6 hidden text-center text-gray-600 flex-shrink-0">
+            <i class="fas fa-spinner fa-spin mr-2"></i>Fetching financial news — this may take a moment...
+          </div>
+
+          <div id="news-result" class="mt-6 flex-1 overflow-y-auto hidden" style="min-height: 0;">
+            <div id="news-list" class="space-y-4"></div>
+            <div id="news-note" class="mt-4 text-sm text-gray-600 pb-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Arrow -->
+      <div class="arrow-nav arrow-right" id="arrow-right-5" style="display: none;">
         <i class="fas fa-chevron-right"></i>
       </div>
     </section>
@@ -379,6 +537,8 @@
     <div class="dot active" data-slide="0"></div>
     <div class="dot" data-slide="1"></div>
     <div class="dot" data-slide="2"></div>
+    <div class="dot" data-slide="3"></div>
+    <div class="dot" data-slide="4"></div>
   </div>
 
   <!-- FOOTER / HELP -->
@@ -394,6 +554,8 @@ const backend = (() => {
     statusUrl: base + "/status",
     aiQueryUrl: base + "/query",
     portfolioUrl: base + "/portfolio_optimize",
+    ipoGmpUrl: base + "/ipo_gmp",
+    financialNewsUrl: base + "/financial_news",
   };
 })();
 
@@ -421,12 +583,18 @@ function navigateToSlide(idx) {
 document.getElementById("tab-calc").onclick = () => navigateToSlide(0);
 document.getElementById("tab-ai").onclick = () => navigateToSlide(1);
 document.getElementById("tab-portfolio").onclick = () => navigateToSlide(2);
+document.getElementById("tab-ipo").onclick = () => navigateToSlide(3);
+document.getElementById("tab-news").onclick = () => navigateToSlide(4);
 
 // Arrow navigation
 document.getElementById("arrow-right-1").onclick = () => navigateToSlide(1);
 document.getElementById("arrow-left-2").onclick = () => navigateToSlide(0);
 document.getElementById("arrow-right-2").onclick = () => navigateToSlide(2);
 document.getElementById("arrow-left-3").onclick = () => navigateToSlide(1);
+document.getElementById("arrow-right-3").onclick = () => navigateToSlide(3);
+document.getElementById("arrow-left-4").onclick = () => navigateToSlide(2);
+document.getElementById("arrow-right-4").onclick = () => navigateToSlide(4);
+document.getElementById("arrow-left-5").onclick = () => navigateToSlide(3);
 
 // Dot navigation
 document.querySelectorAll('.dot').forEach((dot, idx) => {
@@ -460,7 +628,11 @@ function updateUI() {
   document.getElementById("arrow-left-2").style.display = currentSlide === 1 ? "flex" : "none";
   document.getElementById("arrow-right-2").style.display = currentSlide === 1 ? "flex" : "none";
   document.getElementById("arrow-left-3").style.display = currentSlide === 2 ? "flex" : "none";
-  document.getElementById("arrow-right-3").style.display = currentSlide === 2 ? "none" : "flex";
+  document.getElementById("arrow-right-3").style.display = currentSlide === 2 ? "flex" : "none";
+  document.getElementById("arrow-left-4").style.display = currentSlide === 3 ? "flex" : "none";
+  document.getElementById("arrow-right-4").style.display = currentSlide === 3 ? "flex" : "none";
+  document.getElementById("arrow-left-5").style.display = currentSlide === 4 ? "flex" : "none";
+  document.getElementById("arrow-right-5").style.display = currentSlide === 4 ? "none" : "flex";
 }
 
 /* scroll indicator styling */
@@ -617,7 +789,7 @@ aiSendBtn.addEventListener("click", async () => {
 });
 
 /* ---------- PORTFOLIO UI ---------- */
-let tickers = [];
+let tickers = []; // Array of {ticker: string, units: number}
 
 const tickersList = document.getElementById("tickers-list");
 const tickerInput = document.getElementById("ticker-input");
@@ -633,15 +805,50 @@ let allocationChart = null;
 
 function renderTickers() {
   tickersList.innerHTML = "";
-  tickers.forEach((t, idx) => {
+  tickers.forEach((item, idx) => {
     const chip = document.createElement("div");
-    chip.className = "px-4 py-2 bg-gradient-to-r from-orange-100 to-amber-100 border border-orange-300 rounded-lg flex items-center gap-2 text-sm font-medium text-orange-900";
-    chip.innerHTML = `<i class="fas fa-chart-line"></i><span>${t}</span><button data-i="${idx}" class="ml-2 text-orange-600 hover:text-orange-900 font-bold remove-ticker">×</button>`;
+    chip.className = "px-4 py-2 bg-gradient-to-r from-orange-100 to-amber-100 border border-orange-300 rounded-lg flex items-center gap-3 text-sm font-medium text-orange-900";
+    
+    const tickerLabel = document.createElement("div");
+    tickerLabel.className = "flex items-center gap-2";
+    tickerLabel.innerHTML = `<i class="fas fa-chart-line"></i><span>${item.ticker}</span>`;
+    
+    const unitsContainer = document.createElement("div");
+    unitsContainer.className = "flex items-center gap-1.5 ml-2";
+    const unitsLabel = document.createElement("label");
+    unitsLabel.className = "text-xs text-gray-600 whitespace-nowrap";
+    unitsLabel.textContent = "Units:";
+    const unitsInput = document.createElement("input");
+    unitsInput.type = "number";
+    unitsInput.min = "0";
+    unitsInput.step = "0.01";
+    unitsInput.value = item.units || "";
+    unitsInput.placeholder = "0";
+    unitsInput.className = "w-20 px-2 py-1 text-xs border border-orange-200 rounded focus:border-orange-500 focus:outline-none";
+    unitsInput.dataset.index = idx;
+    unitsInput.addEventListener("input", (e) => {
+      const idx = Number(e.target.dataset.index);
+      const val = parseFloat(e.target.value) || 0;
+      tickers[idx].units = val;
+    });
+    
+    unitsContainer.appendChild(unitsLabel);
+    unitsContainer.appendChild(unitsInput);
+    
+    const removeBtn = document.createElement("button");
+    removeBtn.dataset.i = idx;
+    removeBtn.className = "ml-auto text-orange-600 hover:text-orange-900 font-bold remove-ticker";
+    removeBtn.textContent = "×";
+    
+    chip.appendChild(tickerLabel);
+    chip.appendChild(unitsContainer);
+    chip.appendChild(removeBtn);
     tickersList.appendChild(chip);
   });
+  
   document.querySelectorAll(".remove-ticker").forEach(b => b.addEventListener("click", e => {
     const i = Number(e.target.dataset.i);
-    tickers.splice(i,1);
+    tickers.splice(i, 1);
     renderTickers();
   }));
 }
@@ -649,7 +856,10 @@ function renderTickers() {
 addTickerBtn.addEventListener("click", () => {
   const t = tickerInput.value.trim().toUpperCase();
   if (!t) return;
-  if (!tickers.includes(t)) tickers.push(t);
+  // Check if ticker already exists
+  if (!tickers.some(item => item.ticker === t)) {
+    tickers.push({ticker: t, units: 0});
+  }
   tickerInput.value = "";
   renderTickers();
 });
@@ -662,15 +872,33 @@ clearTickersBtn.addEventListener("click", ()=> {
 
 optimizeBtn.addEventListener("click", async () => {
   if (tickers.length === 0) return alert("Add at least one ticker (e.g., INFY.NS)");
+  
+  // Check if any ticker has units entered
+  const hasUnits = tickers.some(item => item.units && item.units > 0);
+  if (!hasUnits) {
+    return alert("Please enter units purchased for at least one ticker.");
+  }
+  
   portfolioLoading.classList.remove("hidden");
   portfolioResult.classList.add("hidden");
-  portfolioLoading.textContent = "⏳ Optimizing portfolio — may take a few seconds if model must train...";
+  portfolioLoading.textContent = "⏳ Fetching live prices and calculating allocations...";
 
   try {
+    // Prepare payload with tickers and units
+    const tickerUnitsMap = {};
+    tickers.forEach(item => {
+      if (item.units && item.units > 0) {
+        tickerUnitsMap[item.ticker] = parseFloat(item.units) || 0;
+      }
+    });
+    
     const res = await fetch(backend.portfolioUrl, {
       method: "POST",
       headers: {"Content-Type":"application/json"},
-      body: JSON.stringify({tickers})
+      body: JSON.stringify({
+        tickers: tickers.map(item => item.ticker),
+        units: tickerUnitsMap
+      })
     });
     const data = await res.json();
     portfolioLoading.classList.add("hidden");
@@ -683,7 +911,7 @@ optimizeBtn.addEventListener("click", async () => {
 
     // Data shape expected: { tickers_used, allocation_percent, live_prices, expected_return, risk_score }
     const result = data.result ?? data;
-    const used = result.tickers_used || result.tickers || tickers;
+    const used = result.tickers_used || result.tickers || Object.keys(tickerUnitsMap);
     const allocation = result.allocation_percent || result.allocation || {};
     const livePrices = result.live_prices || result.livePrices || result.live_price || {};
 
@@ -734,18 +962,25 @@ optimizeBtn.addEventListener("click", async () => {
       },
       options: { 
         responsive: true,
-        maintainAspectRatio: true,
+        maintainAspectRatio: false,
+        aspectRatio: 1,
         plugins: { 
           legend: { 
             position: 'bottom',
-            labels: { padding: 15, font: { size: 12, weight: 'bold' } }
+            labels: { 
+              padding: 10, 
+              font: { size: 10, weight: 'bold' },
+              boxWidth: 12,
+              boxHeight: 12
+            }
           } 
         } 
       }
     });
 
     portfolioResult.classList.remove("hidden");
-    note.innerHTML = `<i class="fas fa-chart-line text-blue-600 mr-2"></i>Expected return: <strong>${result.expected_return || 'N/A'}</strong> · Risk: <strong>${result.risk_score || 'N/A'}</strong>`;
+    const totalValue = result.total_portfolio_value ? `Total Value: ₹ ${Number(result.total_portfolio_value).toLocaleString()}` : '';
+    note.innerHTML = `<i class="fas fa-chart-line text-blue-600 mr-2"></i>${totalValue} ${totalValue ? '· ' : ''}Expected return: <strong>${result.expected_return || 'N/A'}</strong> · Risk: <strong>${result.risk_score || 'N/A'}</strong>`;
 
   } catch (err) {
     portfolioLoading.classList.add("hidden");
@@ -757,8 +992,390 @@ optimizeBtn.addEventListener("click", async () => {
 aiQueryInput.addEventListener("keydown", (e)=> { if (e.key === 'Enter') aiSendBtn.click(); });
 tickerInput.addEventListener("keydown", (e)=> { if (e.key === 'Enter') addTickerBtn.click(); });
 
+/* ---------- IPO GMP UI ---------- */
+const ipoLoading = document.getElementById("ipo-loading");
+const ipoResult = document.getElementById("ipo-result");
+const ipoList = document.getElementById("ipo-list");
+const ipoNote = document.getElementById("ipo-note");
+const refreshIpoBtn = document.getElementById("refresh-ipo");
+const clearIpoBtn = document.getElementById("clear-ipo");
+
+function getSentimentBadgeColor(sentiment) {
+  const lower = (sentiment || '').toLowerCase();
+  if (lower.includes('bullish') || lower.includes('high')) {
+    return 'bg-green-100 text-green-800 border-green-300';
+  } else if (lower.includes('bearish') || lower.includes('risky') || lower.includes('low')) {
+    return 'bg-red-100 text-red-800 border-red-300';
+  } else {
+    return 'bg-yellow-100 text-yellow-800 border-yellow-300';
+  }
+}
+
+function getRiskBadgeColor(risk) {
+  const lower = (risk || '').toLowerCase();
+  if (lower === 'high') {
+    return 'bg-red-100 text-red-800 border-red-300';
+  } else if (lower === 'low') {
+    return 'bg-green-100 text-green-800 border-green-300';
+  } else {
+    return 'bg-yellow-100 text-yellow-800 border-yellow-300';
+  }
+}
+
+function renderIPOCards(ipos) {
+  ipoList.innerHTML = "";
+  
+  if (!ipos || ipos.length === 0) {
+    ipoList.innerHTML = '<div class="text-center text-gray-600 py-8">No IPO data available. Click "Refresh Data" to fetch.</div>';
+    return;
+  }
+  
+  ipos.forEach((ipo, idx) => {
+    const card = document.createElement("div");
+    card.className = "card border-l-4";
+    
+    // Determine border color based on sentiment
+    const sentiment = ipo.insights?.sentiment || 'Neutral';
+    if (sentiment.toLowerCase().includes('bullish')) {
+      card.classList.add('border-green-500');
+    } else if (sentiment.toLowerCase().includes('bearish')) {
+      card.classList.add('border-red-500');
+    } else {
+      card.classList.add('border-yellow-500');
+    }
+    
+    const gmp = ipo.gmp !== null && ipo.gmp !== undefined ? `₹ ${ipo.gmp.toFixed(2)}` : 'N/A';
+    const listingGain = ipo.listing_gain_pct !== null && ipo.listing_gain_pct !== undefined ? `${ipo.listing_gain_pct.toFixed(2)}%` : 'N/A';
+    
+    card.innerHTML = `
+      <div class="flex items-start justify-between mb-4">
+        <div class="flex-1">
+          <h3 class="text-xl font-bold text-gray-900 mb-2">${ipo.name || `IPO #${idx + 1}`}</h3>
+          <div class="flex gap-2 flex-wrap mb-3">
+            <span class="px-3 py-1 text-xs font-semibold rounded-full border ${getSentimentBadgeColor(sentiment)}">
+              ${sentiment}
+            </span>
+            <span class="px-3 py-1 text-xs font-semibold rounded-full border ${getRiskBadgeColor(ipo.insights?.risk_level)}">
+              Risk: ${ipo.insights?.risk_level || 'Medium'}
+            </span>
+            ${ipo.subscription_status ? `<span class="px-3 py-1 text-xs font-semibold rounded-full border border-blue-200 bg-blue-50 text-blue-800">${ipo.subscription_status}</span>` : ''}
+          </div>
+        </div>
+      </div>
+      
+      <div class="grid md:grid-cols-2 gap-4 mb-4">
+        <div class="bg-gray-50 p-4 rounded-lg">
+          <div class="text-xs font-semibold text-gray-600 uppercase mb-1">GMP</div>
+          <div class="text-2xl font-bold text-purple-600">${gmp}</div>
+        </div>
+        <div class="bg-gray-50 p-4 rounded-lg">
+          <div class="text-xs font-semibold text-gray-600 uppercase mb-1">Estimated Listing Gain</div>
+          <div class="text-2xl font-bold ${ipo.listing_gain_pct > 20 ? 'text-green-600' : ipo.listing_gain_pct > 0 ? 'text-blue-600' : 'text-gray-600'}">${listingGain}</div>
+        </div>
+      </div>
+      
+      <div class="grid md:grid-cols-3 gap-3 mb-4 text-sm">
+        ${ipo.price_band ? `
+          <div>
+            <div class="text-xs font-semibold text-gray-600 mb-1">Price Band</div>
+            <div class="text-gray-900 font-medium">${ipo.price_band}</div>
+          </div>
+        ` : ''}
+        ${ipo.open_date ? `
+          <div>
+            <div class="text-xs font-semibold text-gray-600 mb-1">Open Date</div>
+            <div class="text-gray-900 font-medium">${ipo.open_date}</div>
+          </div>
+        ` : ''}
+        ${ipo.close_date ? `
+          <div>
+            <div class="text-xs font-semibold text-gray-600 mb-1">Close Date</div>
+            <div class="text-gray-900 font-medium">${ipo.close_date}</div>
+          </div>
+        ` : ''}
+        ${ipo.listing_date ? `
+          <div>
+            <div class="text-xs font-semibold text-gray-600 mb-1">Listing Date</div>
+            <div class="text-gray-900 font-medium">${ipo.listing_date}</div>
+          </div>
+        ` : ''}
+      </div>
+      
+      ${ipo.insights ? `
+        <div class="mt-4 pt-4 border-t border-gray-200">
+          <h4 class="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+            <i class="fas fa-lightbulb text-purple-500"></i>Insights
+          </h4>
+          <div class="space-y-2 text-sm">
+            <div>
+              <div class="font-semibold text-gray-700">Attractiveness:</div>
+              <div class="text-gray-600">${ipo.insights.attractiveness || 'Moderate'}</div>
+            </div>
+            <div>
+              <div class="font-semibold text-gray-700">Short-term Outlook:</div>
+              <div class="text-gray-600">${ipo.insights.short_term_outlook || 'Monitor closely'}</div>
+            </div>
+            <div>
+              <div class="font-semibold text-gray-700">Long-term Outlook:</div>
+              <div class="text-gray-600">${ipo.insights.long_term_outlook || 'Focus on fundamentals'}</div>
+            </div>
+            ${ipo.insights.risk_indicators && ipo.insights.risk_indicators.length > 0 ? `
+              <div class="mt-3">
+                <div class="font-semibold text-gray-700 mb-2">Risk Indicators:</div>
+                <ul class="list-disc list-inside space-y-1 text-gray-600">
+                  ${ipo.insights.risk_indicators.map(indicator => `<li>${indicator}</li>`).join('')}
+                </ul>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      ` : ''}
+    `;
+    
+    ipoList.appendChild(card);
+  });
+}
+
+refreshIpoBtn.addEventListener("click", async () => {
+  ipoResult.classList.add("hidden");
+  ipoLoading.classList.remove("hidden");
+  ipoLoading.textContent = "⏳ Scraping IPO GMP data from InvestorGain — this may take a moment...";
+  
+  try {
+    const res = await fetch(backend.ipoGmpUrl);
+    const data = await res.json();
+    ipoLoading.classList.add("hidden");
+    
+    if (data.error || data.status === "error") {
+      ipoNote.textContent = "Error: " + (data.details || data.error || "Failed to fetch IPO data");
+      ipoResult.classList.add("hidden");
+      return;
+    }
+    
+    const ipos = data.ipos || [];
+    renderIPOCards(ipos);
+    
+    ipoResult.classList.remove("hidden");
+    const lastUpdated = data.last_updated ? new Date(data.last_updated).toLocaleString() : 'Just now';
+    ipoNote.innerHTML = `<i class="fas fa-clock text-purple-600 mr-2"></i>Last updated: <strong>${lastUpdated}</strong> · Total IPOs: <strong>${data.count || ipos.length}</strong>`;
+    
+  } catch (err) {
+    ipoLoading.classList.add("hidden");
+    ipoNote.textContent = "Request failed: " + err.message;
+    ipoResult.classList.add("hidden");
+  }
+});
+
+clearIpoBtn.addEventListener("click", () => {
+  ipoList.innerHTML = "";
+  ipoResult.classList.add("hidden");
+  ipoNote.textContent = "";
+});
+
+/* ---------- Financial News UI ---------- */
+let allNewsArticles = [];
+let currentNewsCategory = "all";
+
+const newsLoading = document.getElementById("news-loading");
+const newsResult = document.getElementById("news-result");
+const newsList = document.getElementById("news-list");
+const newsNote = document.getElementById("news-note");
+const refreshNewsBtn = document.getElementById("refresh-news");
+const newsFilters = document.querySelectorAll(".news-filter");
+
+function formatDate(dateString) {
+  if (!dateString) return "Unknown date";
+  try {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now - date;
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+    
+    if (diffMins < 1) return "Just now";
+    if (diffMins < 60) return `${diffMins}m ago`;
+    if (diffHours < 24) return `${diffHours}h ago`;
+    if (diffDays < 7) return `${diffDays}d ago`;
+    
+    return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  } catch {
+    return dateString;
+  }
+}
+
+function getImpactTagColor(tag) {
+  const lower = tag.toLowerCase();
+  if (lower.includes('positive')) {
+    return 'bg-green-100 text-green-800 border-green-300';
+  } else if (lower.includes('negative')) {
+    return 'bg-red-100 text-red-800 border-red-300';
+  } else if (lower.includes('tax') || lower.includes('impact')) {
+    return 'bg-purple-100 text-purple-800 border-purple-300';
+  } else if (lower.includes('alert')) {
+    return 'bg-orange-100 text-orange-800 border-orange-300';
+  } else {
+    return 'bg-gray-100 text-gray-800 border-gray-300';
+  }
+}
+
+function renderNewsArticles(articles) {
+  newsList.innerHTML = "";
+  
+  if (!articles || articles.length === 0) {
+    newsList.innerHTML = '<div class="text-center text-gray-600 py-8">No news articles found. Click "Refresh News" to fetch.</div>';
+    return;
+  }
+  
+  articles.forEach((article, idx) => {
+    const card = document.createElement("div");
+    card.className = "card border-l-4";
+    
+    // Breaking news border
+    if (article.is_breaking) {
+      card.classList.add('border-orange-500', 'bg-orange-50');
+    } else {
+      card.classList.add('border-blue-500');
+    }
+    
+    const impactTags = article.impact_tags || [];
+    const relevance = article.relevance || {};
+    
+    card.innerHTML = `
+      <div class="flex items-start justify-between mb-3">
+        <div class="flex-1">
+          <div class="flex items-center gap-2 mb-2 flex-wrap">
+            ${article.is_breaking ? '<span class="px-2 py-1 text-xs font-bold rounded bg-orange-500 text-white">BREAKING</span>' : ''}
+            <span class="px-3 py-1 text-xs font-semibold rounded-full border border-blue-200 bg-blue-50 text-blue-800">${article.category || 'General'}</span>
+            ${impactTags.map(tag => `
+              <span class="px-2 py-1 text-xs font-semibold rounded-full border ${getImpactTagColor(tag)}">${tag}</span>
+            `).join('')}
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 mb-2">
+            ${article.title || `News Article #${idx + 1}`}
+            ${article.url ? `<a href="${article.url}" target="_blank" class="text-blue-600 hover:text-blue-800 ml-2"><i class="fas fa-external-link-alt text-xs"></i></a>` : ''}
+          </h3>
+        </div>
+      </div>
+      
+      <div class="mb-3">
+        <p class="text-gray-700 text-sm leading-relaxed">${article.summary || 'No summary available.'}</p>
+      </div>
+      
+      ${article.ai_summary ? `
+        <div class="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+          <div class="flex items-center gap-2 mb-2">
+            <i class="fas fa-brain text-blue-600"></i>
+            <span class="text-xs font-semibold text-blue-900">AI Summary</span>
+          </div>
+          <p class="text-sm text-gray-800">${article.ai_summary}</p>
+        </div>
+      ` : ''}
+      
+      <div class="mt-4 pt-3 border-t border-gray-200 flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-4 text-xs text-gray-600">
+          <span class="flex items-center gap-1">
+            <i class="fas fa-newspaper"></i>
+            <span>${article.source || 'Unknown Source'}</span>
+          </span>
+          <span class="flex items-center gap-1">
+            <i class="fas fa-clock"></i>
+            <span>${formatDate(article.published_at)}</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          ${relevance.retail_investor ? '<span class="px-2 py-1 text-xs rounded bg-green-100 text-green-800">Retail Investor</span>' : ''}
+          ${relevance.long_term_investor ? '<span class="px-2 py-1 text-xs rounded bg-blue-100 text-blue-800">Long-term Investor</span>' : ''}
+        </div>
+      </div>
+    `;
+    
+    newsList.appendChild(card);
+  });
+}
+
+function filterNewsByCategory(category) {
+  if (category === "all") {
+    renderNewsArticles(allNewsArticles);
+  } else {
+    const filtered = allNewsArticles.filter(article => article.category === category);
+    renderNewsArticles(filtered);
+  }
+  currentNewsCategory = category;
+  
+  // Update active filter button
+  newsFilters.forEach(btn => {
+    if (btn.dataset.category === category) {
+      btn.classList.add('bg-blue-50', 'border-blue-400', 'text-blue-700');
+      btn.classList.remove('bg-white');
+    } else {
+      btn.classList.remove('bg-blue-50', 'border-blue-400', 'text-blue-700');
+      btn.classList.add('bg-white');
+    }
+  });
+}
+
+refreshNewsBtn.addEventListener("click", async () => {
+  newsResult.classList.add("hidden");
+  newsLoading.classList.remove("hidden");
+  newsLoading.textContent = "⏳ Fetching financial news from multiple sources — this may take a moment...";
+  
+  try {
+    const res = await fetch(backend.financialNewsUrl + "?max_articles=30");
+    
+    if (!res.ok) {
+      throw new Error(`HTTP error! status: ${res.status}`);
+    }
+    
+    const data = await res.json();
+    newsLoading.classList.add("hidden");
+    
+    console.log("News API response:", data); // Debug log
+    
+    if (data.error || data.status === "error") {
+      newsNote.textContent = "Error: " + (data.details || data.error || "Failed to fetch news");
+      newsResult.classList.add("hidden");
+      return;
+    }
+    
+    allNewsArticles = data.articles || [];
+    console.log("Articles received:", allNewsArticles.length); // Debug log
+    
+    if (allNewsArticles.length === 0) {
+      newsNote.textContent = "No articles found. Please try again.";
+      newsResult.classList.add("hidden");
+      return;
+    }
+    
+    filterNewsByCategory(currentNewsCategory);
+    
+    newsResult.classList.remove("hidden");
+    const lastUpdated = data.last_updated ? new Date(data.last_updated).toLocaleString() : 'Just now';
+    newsNote.innerHTML = `<i class="fas fa-clock text-blue-600 mr-2"></i>Last updated: <strong>${lastUpdated}</strong> · Total articles: <strong>${data.total_count || allNewsArticles.length}</strong>`;
+    
+  } catch (err) {
+    console.error("News fetch error:", err); // Debug log
+    newsLoading.classList.add("hidden");
+    newsNote.textContent = "Request failed: " + err.message;
+    newsResult.classList.add("hidden");
+  }
+});
+
+// Filter button handlers
+newsFilters.forEach(btn => {
+  btn.addEventListener("click", () => {
+    const category = btn.dataset.category;
+    filterNewsByCategory(category);
+  });
+});
+
 /* ---------- Init small defaults ---------- */
-tickers = ["TCS.NS","INFY.NS","RELIANCE.NS","HDFCBANK.NS"];
+tickers = [
+  {ticker: "TCS.NS", units: 0},
+  {ticker: "INFY.NS", units: 0},
+  {ticker: "RELIANCE.NS", units: 0},
+  {ticker: "HDFCBANK.NS", units: 0}
+];
 renderTickers();
 </script>
 </body>
